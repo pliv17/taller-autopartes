@@ -16,7 +16,7 @@ export type CrearPedidoInput = {
 };
 
 export type CrearPedidoResult =
-  | { ok: true; codigoPedido: string; total: number }
+  | { ok: true; pedidoId: string; codigoPedido: string; total: number }
   | { ok: false; error: string };
 
 function generarCodigoPedido() {
@@ -151,5 +151,5 @@ export async function crearPedido(
     };
   }
 
-  return { ok: true, codigoPedido, total };
+  return { ok: true, pedidoId, codigoPedido, total };
 }

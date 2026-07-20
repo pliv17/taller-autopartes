@@ -28,6 +28,8 @@ export type SeguimientoOrden = {
   fecha_ingreso: string;
   ultima_actualizacion: string;
   repuestos: RepuestoInstalado[];
+  pago_estado?: string;
+  total_repuestos?: number;
 };
 
 export function indiceEstadoProgreso(estado: EstadoOrden): number {

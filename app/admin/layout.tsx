@@ -6,6 +6,7 @@ const NAV_LINKS = [
   { href: "/admin/productos", label: "Productos" },
   { href: "/admin/trabajadores", label: "Trabajadores" },
   { href: "/admin/reportes", label: "Reportes" },
+  { href: "/admin/liquidaciones", label: "Liquidaciones" },
 ];
 
 export default async function AdminLayout({

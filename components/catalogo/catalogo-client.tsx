@@ -2,6 +2,8 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { crearPedido } from "@/app/actions/crear-pedido";
+import { ModalPago } from "../ordenes/modal-pago";
+import { procesarPagoPedidoCulqi } from "@/app/actions/pago-culqi";
 import {
   CATEGORIAS,
   TIPOS_VEHICULO,
@@ -24,10 +26,20 @@ export function CatalogoClient({ productos }: Props) {
   const [tipoEntrega, setTipoEntrega] = useState<TipoEntrega>("local");
   const [direccion, setDireccion] = useState("");
   const [error, setError] = useState<string | null>(null);
+  
   const [success, setSuccess] = useState<{
     codigoPedido: string;
     total: number;
+    pagado?: boolean;
+    referencia?: string;
   } | null>(null);
+
+  const [pagoPendiente, setPagoPendiente] = useState<{
+    pedidoId: string;
+    codigoPedido: string;
+    total: number;
+  } | null>(null);
+
   const [cartOpen, setCartOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
@@ -76,7 +88,7 @@ export function CatalogoClient({ productos }: Props) {
     );
   }
 
-  function submitPedido() {
+  function submitPedido(tipoPago: "caja" | "culqi") {
     setError(null);
     startTransition(async () => {
       const result = await crearPedido({
@@ -93,14 +105,25 @@ export function CatalogoClient({ productos }: Props) {
         return;
       }
 
-      setSuccess({
-        codigoPedido: result.codigoPedido,
-        total: result.total,
-      });
-      setCart([]);
-      setCartOpen(false);
-      setDireccion("");
-      setTipoEntrega("local");
+      const { pedidoId, codigoPedido, total } = result;
+
+      if (tipoPago === "culqi") {
+        setPagoPendiente({ pedidoId, codigoPedido, total });
+        setCart([]);
+        setCartOpen(false);
+        setDireccion("");
+        setTipoEntrega("local");
+      } else {
+        setSuccess({
+          codigoPedido,
+          total,
+          pagado: false,
+        });
+        setCart([]);
+        setCartOpen(false);
+        setDireccion("");
+        setTipoEntrega("local");
+      }
     });
   }
 
@@ -109,16 +132,18 @@ export function CatalogoClient({ productos }: Props) {
       <div className="mx-auto max-w-lg space-y-6 px-4 py-10">
         <div className="space-y-2 border-b border-zinc-200 pb-6">
           <p className="text-sm font-medium uppercase tracking-wide text-emerald-700">
-            Pedido registrado
+            {success.pagado ? "Pedido pagado con éxito" : "Pedido registrado"}
           </p>
           <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">
             Guarda tu código
           </h1>
           <p className="text-sm text-zinc-600">
-            Preséntalo en el taller o úsalo para seguimiento del pedido.
+            {success.pagado 
+              ? "Tu pago ha sido procesado correctamente con tarjeta a través de Culqi."
+              : "Preséntalo en el taller o úsalo para seguimiento del pedido."}
           </p>
         </div>
-        <div className="space-y-1">
+        <div className="space-y-2">
           <p className="text-sm text-zinc-500">Código de pedido</p>
           <p className="font-mono text-3xl font-semibold tracking-wider text-zinc-900">
             {success.codigoPedido}
@@ -126,6 +151,11 @@ export function CatalogoClient({ productos }: Props) {
           <p className="text-sm text-zinc-600">
             Total: {formatPrecio(success.total)}
           </p>
+          {success.pagado && success.referencia && (
+            <p className="text-xs font-mono text-zinc-500 mt-2 bg-zinc-50 p-2 border border-zinc-200">
+              Ref Culqi: {success.referencia}
+            </p>
+          )}
         </div>
         <button
           type="button"
@@ -387,19 +417,55 @@ export function CatalogoClient({ productos }: Props) {
                   </span>
                 </div>
 
-                <button
-                  type="button"
-                  disabled={isPending || cart.length === 0}
-                  onClick={submitPedido}
-                  className="w-full bg-emerald-700 px-4 py-3 text-sm font-medium text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-zinc-300"
-                >
-                  {isPending ? "Enviando…" : "Enviar pedido"}
-                </button>
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    disabled={isPending || cart.length === 0}
+                    onClick={() => submitPedido("culqi")}
+                    className="w-full bg-zinc-900 px-4 py-3 text-sm font-medium text-white hover:bg-zinc-800 disabled:cursor-not-allowed disabled:bg-zinc-300"
+                  >
+                    {isPending ? "Procesando…" : "Pagar con Tarjeta (Culqi)"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isPending || cart.length === 0}
+                    onClick={() => submitPedido("caja")}
+                    className="w-full border border-zinc-300 bg-white px-4 py-3 text-sm font-medium text-zinc-900 hover:bg-zinc-100 disabled:cursor-not-allowed disabled:bg-zinc-300"
+                  >
+                    {isPending ? "Procesando…" : "Reservar y Pagar en Taller/Caja"}
+                  </button>
+                </div>
               </div>
             )}
           </div>
         </div>
       ) : null}
+
+      {pagoPendiente && (
+        <ModalPago
+          monto={pagoPendiente.total}
+          onPay={async () => {
+            return await procesarPagoPedidoCulqi(pagoPendiente.pedidoId, pagoPendiente.total);
+          }}
+          onSuccess={(ref) => {
+            setSuccess({
+              codigoPedido: pagoPendiente.codigoPedido,
+              total: pagoPendiente.total,
+              pagado: true,
+              referencia: ref,
+            });
+            setPagoPendiente(null);
+          }}
+          onClose={() => {
+            setSuccess({
+              codigoPedido: pagoPendiente.codigoPedido,
+              total: pagoPendiente.total,
+              pagado: false,
+            });
+            setPagoPendiente(null);
+          }}
+        />
+      )}
     </div>
   );
 }

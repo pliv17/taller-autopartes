@@ -2,12 +2,15 @@
 
 import { useCallback, useEffect, useState, useTransition, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { labelTipoVehiculo } from "@/lib/catalogo/types";
+import { labelTipoVehiculo, formatPrecio } from "@/lib/catalogo/types";
 import {
   labelEstado,
   type SeguimientoOrden,
 } from "@/lib/seguimiento/types";
 import { BarraProgreso } from "@/components/seguimiento/barra-progreso";
+import { ModalPago } from "@/components/ordenes/modal-pago";
+import { procesarPagoOrdenCulqi } from "@/app/actions/pago-culqi";
+import { registrarPagoCaja } from "@/app/actions/admin-pagos";
 
 function parseRepuestos(raw: unknown) {
   if (!Array.isArray(raw)) return [];
@@ -29,6 +32,8 @@ function mapRpcRow(row: Record<string, unknown>): SeguimientoOrden {
     fecha_ingreso: String(row.fecha_ingreso ?? ""),
     ultima_actualizacion: String(row.ultima_actualizacion ?? ""),
     repuestos: parseRepuestos(row.repuestos),
+    pago_estado: String(row.pago_estado ?? "pendiente"),
+    total_repuestos: Number(row.total_repuestos ?? 0),
   };
 }
 
@@ -39,7 +44,43 @@ export function BusquedaPlaca() {
   const [mensaje, setMensaje] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [live, setLive] = useState(false);
+  const [showCulqiModal, setShowCulqiModal] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [isPending, startTransition] = useTransition();
+
+  useEffect(() => {
+    const supabase = createClient();
+    async function checkAdmin() {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        const { data: perfil } = await supabase
+          .from("usuarios")
+          .select("rol")
+          .eq("id", user.id)
+          .single();
+        if (perfil?.rol === "admin") {
+          setIsAdmin(true);
+        }
+      }
+    }
+    checkAdmin();
+  }, []);
+
+  async function handlePagoCaja() {
+    if (!resultado) return;
+    setError(null);
+    startTransition(async () => {
+      const res = await registrarPagoCaja({
+        ordenServicioId: resultado.orden_id,
+        monto: resultado.total_repuestos ?? 0,
+      });
+      if (!res.ok) {
+        setError(res.error);
+      } else {
+        void buscar(consulta || resultado.placa);
+      }
+    });
+  }
 
   const buscar = useCallback(async (placaInput: string) => {
     const normalizada = placaInput.trim().toUpperCase();
@@ -230,8 +271,74 @@ export function BusquedaPlaca() {
               </ul>
             )}
           </div>
+
+          {/* Sección de pagos */}
+          <div className="border-t border-zinc-200 pt-4 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="space-y-0.5">
+                <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">
+                  Total repuestos
+                </p>
+                <p className="font-mono text-lg font-semibold text-zinc-900">
+                  {formatPrecio(resultado.total_repuestos ?? 0)}
+                </p>
+              </div>
+              <span
+                className={`text-xs font-medium uppercase tracking-wide px-2 py-1 ${
+                  resultado.pago_estado === "pagado"
+                    ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                    : "bg-amber-50 text-amber-700 border border-amber-200"
+                }`}
+              >
+                {resultado.pago_estado === "pagado" ? "Pagado" : "Pago pendiente"}
+              </span>
+            </div>
+
+            {resultado.pago_estado !== "pagado" && resultado.total_repuestos && resultado.total_repuestos > 0 && (
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={() => setShowCulqiModal(true)}
+                  className="w-full bg-zinc-900 py-2.5 text-sm font-medium text-white hover:bg-zinc-800 transition-colors"
+                >
+                  Pagar con Tarjeta (Culqi)
+                </button>
+
+                {isAdmin && (
+                  <button
+                    type="button"
+                    disabled={isPending}
+                    onClick={handlePagoCaja}
+                    className="w-full border border-zinc-300 bg-white py-2.5 text-sm font-medium text-zinc-900 hover:bg-zinc-100 transition-colors disabled:bg-zinc-300 disabled:text-zinc-500"
+                  >
+                    {isPending ? "Procesando…" : "Marcar Pago en Caja (Admin)"}
+                  </button>
+                )}
+              </div>
+            )}
+
+            {resultado.pago_estado === "pagado" && (
+              <p className="text-xs text-zinc-500">
+                ✓ El pago de esta orden ha sido registrado correctamente.
+              </p>
+            )}
+          </div>
         </article>
       ) : null}
+
+      {showCulqiModal && resultado && (
+        <ModalPago
+          monto={resultado.total_repuestos ?? 0}
+          onPay={async () => {
+            return await procesarPagoOrdenCulqi(resultado.orden_id, resultado.total_repuestos ?? 0);
+          }}
+          onSuccess={() => {
+            setShowCulqiModal(false);
+            void buscar(consulta || resultado.placa);
+          }}
+          onClose={() => setShowCulqiModal(false)}
+        />
+      )}
     </section>
   );
 }
