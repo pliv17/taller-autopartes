@@ -263,6 +263,7 @@ $$;
 -- ============================================================================
 create or replace function public.buscar_orden_por_placa(p_placa text)
 returns table (
+    orden_id             uuid,
     placa                text,
     marca                text,
     modelo               text,
@@ -278,6 +279,7 @@ security definer
 set search_path = public
 as $$
     select
+        o.id as orden_id,
         v.placa,
         v.marca,
         v.modelo,
@@ -297,6 +299,7 @@ as $$
     join public.vehiculos v on v.id = o.vehiculo_id
     join public.usuarios u on u.id = o.mecanico_id
     where upper(trim(v.placa)) = upper(trim(p_placa))
+      and o.estado not in ('entregado', 'cancelado')
     order by o.created_at desc
     limit 1;
 $$;
@@ -321,6 +324,14 @@ create policy usuarios_select_propio on public.usuarios
     for select using (id = auth.uid() or public.usuario_rol() = 'admin');
 create policy usuarios_admin_gestiona on public.usuarios
     for all using (public.usuario_rol() = 'admin') with check (public.usuario_rol() = 'admin');
+-- Staff (recepción/admin) lista mecánicos activos para asignar órdenes (RF-02).
+-- CONTEXT llama "trabajadores" a estos usuarios con rol mecanico.
+create policy usuarios_staff_select_mecanicos on public.usuarios
+    for select using (
+        public.usuario_rol() in ('admin', 'recepcionista')
+        and rol = 'mecanico'
+        and activo = true
+    );
 
 -- 5.2 CLIENTES: solo staff interno (admin/recepcionista). RNF-04.
 create policy clientes_staff on public.clientes
@@ -354,6 +365,10 @@ create policy ordenes_mecanico_select on public.ordenes_servicio
     for select using (mecanico_id = auth.uid());
 create policy ordenes_mecanico_update on public.ordenes_servicio
     for update using (mecanico_id = auth.uid()) with check (mecanico_id = auth.uid());
+-- Lectura anónima para Realtime del tracking público (RF-03).
+-- La UI no hace SELECT directo: usa rpc buscar_orden_por_placa (RNF-04).
+create policy ordenes_anon_select_tracking on public.ordenes_servicio
+    for select using (true);
 
 -- 5.6 ORDEN_REPUESTOS: staff full; mecánico gestiona repuestos de sus órdenes
 create policy orden_repuestos_gestion on public.orden_repuestos

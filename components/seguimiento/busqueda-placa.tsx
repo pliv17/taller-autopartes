@@ -1,0 +1,237 @@
+"use client";
+
+import { useCallback, useEffect, useState, useTransition, type FormEvent } from "react";
+import { createClient } from "@/lib/supabase/client";
+import { labelTipoVehiculo } from "@/lib/catalogo/types";
+import {
+  labelEstado,
+  type SeguimientoOrden,
+} from "@/lib/seguimiento/types";
+import { BarraProgreso } from "@/components/seguimiento/barra-progreso";
+
+function parseRepuestos(raw: unknown) {
+  if (!Array.isArray(raw)) return [];
+  return raw.map((r) => ({
+    nombre: String((r as { nombre?: string }).nombre ?? ""),
+    cantidad: Number((r as { cantidad?: number }).cantidad ?? 0),
+  }));
+}
+
+function mapRpcRow(row: Record<string, unknown>): SeguimientoOrden {
+  return {
+    orden_id: String(row.orden_id ?? ""),
+    placa: String(row.placa ?? ""),
+    marca: String(row.marca ?? ""),
+    modelo: String(row.modelo ?? ""),
+    tipo_vehiculo: String(row.tipo_vehiculo ?? ""),
+    mecanico: String(row.mecanico ?? ""),
+    estado: row.estado as SeguimientoOrden["estado"],
+    fecha_ingreso: String(row.fecha_ingreso ?? ""),
+    ultima_actualizacion: String(row.ultima_actualizacion ?? ""),
+    repuestos: parseRepuestos(row.repuestos),
+  };
+}
+
+export function BusquedaPlaca() {
+  const [placa, setPlaca] = useState("");
+  const [consulta, setConsulta] = useState("");
+  const [resultado, setResultado] = useState<SeguimientoOrden | null>(null);
+  const [mensaje, setMensaje] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [live, setLive] = useState(false);
+  const [isPending, startTransition] = useTransition();
+
+  const buscar = useCallback(async (placaInput: string) => {
+    const normalizada = placaInput.trim().toUpperCase();
+    if (!normalizada) {
+      setError("Ingresa un número de placa.");
+      setResultado(null);
+      return;
+    }
+
+    setError(null);
+    setMensaje(null);
+
+    const supabase = createClient();
+    const started = performance.now();
+    const { data, error: rpcError } = await supabase.rpc(
+      "buscar_orden_por_placa",
+      { p_placa: normalizada }
+    );
+    const elapsed = Math.round(performance.now() - started);
+
+    if (rpcError) {
+      setResultado(null);
+      setError(rpcError.message);
+      return;
+    }
+
+    const rows = (data ?? []) as Record<string, unknown>[];
+    if (!rows.length) {
+      setResultado(null);
+      setMensaje(`No hay una orden activa para la placa ${normalizada}.`);
+      return;
+    }
+
+    setResultado(mapRpcRow(rows[0]));
+    setConsulta(normalizada);
+    if (elapsed > 1000) {
+      console.warn(`Búsqueda por placa tomó ${elapsed}ms`);
+    }
+  }, []);
+
+  function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    startTransition(() => {
+      void buscar(placa);
+    });
+  }
+
+  // Realtime: al cambiar estado de la orden, refrescar vía RPC (sin datos sensibles)
+  useEffect(() => {
+    if (!resultado?.orden_id && !consulta) return;
+
+    const supabase = createClient();
+    const ordenId = resultado?.orden_id;
+    const placaActiva = consulta || resultado?.placa;
+
+    const channel = supabase
+      .channel(`seguimiento-${ordenId || placaActiva}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "ordenes_servicio",
+          ...(ordenId ? { filter: `id=eq.${ordenId}` } : {}),
+        },
+        () => {
+          if (placaActiva) void buscar(placaActiva);
+        }
+      )
+      .subscribe((status) => {
+        setLive(status === "SUBSCRIBED");
+      });
+
+    return () => {
+      void supabase.removeChannel(channel);
+      setLive(false);
+    };
+  }, [resultado?.orden_id, consulta, resultado?.placa, buscar]);
+
+  return (
+    <section className="space-y-4">
+      <form onSubmit={onSubmit} className="space-y-3">
+        <label className="block space-y-1.5">
+          <span className="text-xs font-medium uppercase tracking-wide text-zinc-500">
+            Consulta tu vehículo
+          </span>
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={placa}
+              onChange={(e) => setPlaca(e.target.value.toUpperCase())}
+              placeholder="Ej: MTX-101"
+              autoComplete="off"
+              autoCapitalize="characters"
+              className="min-w-0 flex-1 border border-zinc-300 bg-white px-3 py-3 font-mono text-sm uppercase outline-none focus:border-zinc-900"
+              aria-label="Número de placa"
+            />
+            <button
+              type="submit"
+              disabled={isPending}
+              className="shrink-0 bg-zinc-900 px-4 py-3 text-sm font-medium text-white hover:bg-zinc-800 disabled:bg-zinc-400"
+            >
+              {isPending ? "…" : "Buscar"}
+            </button>
+          </div>
+        </label>
+      </form>
+
+      {error ? (
+        <p
+          role="alert"
+          className="border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+        >
+          {error}
+        </p>
+      ) : null}
+
+      {mensaje ? (
+        <p className="border border-zinc-200 bg-white px-3 py-3 text-sm text-zinc-600">
+          {mensaje}
+        </p>
+      ) : null}
+
+      {resultado ? (
+        <article className="space-y-5 border border-zinc-200 bg-white p-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="space-y-1">
+              <p className="font-mono text-2xl font-semibold tracking-wide text-zinc-900">
+                {resultado.placa}
+              </p>
+              <p className="text-sm text-zinc-600">
+                {resultado.marca} {resultado.modelo}
+                <span className="mx-1.5 text-zinc-300">·</span>
+                {labelTipoVehiculo(resultado.tipo_vehiculo)}
+              </p>
+            </div>
+            <span
+              className={`shrink-0 text-[10px] uppercase tracking-wide ${
+                live ? "text-emerald-700" : "text-zinc-400"
+              }`}
+            >
+              {live ? "En vivo" : "Conectando…"}
+            </span>
+          </div>
+
+          <div className="space-y-1">
+            <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">
+              Mecánico a cargo
+            </p>
+            <p className="text-sm font-medium text-zinc-900">
+              {resultado.mecanico}
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex items-baseline justify-between gap-2">
+              <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">
+                Estado
+              </p>
+              <p className="text-sm font-medium text-zinc-900">
+                {labelEstado(resultado.estado)}
+              </p>
+            </div>
+            <BarraProgreso estado={resultado.estado} />
+          </div>
+
+          <div className="space-y-2">
+            <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">
+              Repuestos instalados
+            </p>
+            {resultado.repuestos.length === 0 ? (
+              <p className="text-sm text-zinc-500">
+                Aún no se registran repuestos en esta orden.
+              </p>
+            ) : (
+              <ul className="divide-y divide-zinc-100 border-y border-zinc-100">
+                {resultado.repuestos.map((r, i) => (
+                  <li
+                    key={`${r.nombre}-${i}`}
+                    className="flex justify-between gap-3 py-2 text-sm"
+                  >
+                    <span className="text-zinc-800">{r.nombre}</span>
+                    <span className="tabular-nums text-zinc-500">
+                      ×{r.cantidad}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </article>
+      ) : null}
+    </section>
+  );
+}
