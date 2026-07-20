@@ -5,23 +5,13 @@ import {
   crearProducto,
   actualizarProducto,
   type ProductoInput,
-  type CategoriaProducto,
-  type TipoVehiculo,
 } from "@/app/actions/admin-productos";
-
-const CATEGORIAS: { value: CategoriaProducto; label: string }[] = [
-  { value: "llantas", label: "Llantas" },
-  { value: "focos", label: "Focos" },
-  { value: "timones", label: "Timones" },
-  { value: "aceite", label: "Aceite" },
-  { value: "tubo_escape", label: "Tubo de Escape" },
-];
-
-const TIPOS: { value: TipoVehiculo; label: string }[] = [
-  { value: "mototaxi", label: "Mototaxi" },
-  { value: "moto_lineal", label: "Moto Lineal" },
-  { value: "auto", label: "Auto" },
-];
+import {
+  TIPOS_VEHICULO,
+  CATEGORIAS,
+  type TipoVehiculo,
+  type CategoriaProducto,
+} from "@/lib/catalogo/types";
 
 export type ProductoFormData = {
   id?: string;
@@ -35,11 +25,6 @@ export type ProductoFormData = {
   activo: boolean;
 };
 
-type Props = {
-  inicial?: ProductoFormData;
-  onClose: () => void;
-};
-
 const EMPTY: ProductoFormData = {
   nombre: "",
   descripcion: "",
@@ -49,6 +34,11 @@ const EMPTY: ProductoFormData = {
   stock: "0",
   imagen_url: "",
   activo: true,
+};
+
+type Props = {
+  inicial?: ProductoFormData;
+  onClose: () => void;
 };
 
 export function FormProducto({ inicial, onClose }: Props) {
@@ -112,62 +102,66 @@ export function FormProducto({ inicial, onClose }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-      <div className="w-full max-w-lg bg-zinc-900 border border-zinc-700 rounded-2xl shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-800">
-          <h2 className="text-base font-semibold text-zinc-100">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="w-full max-w-lg overflow-y-auto bg-white shadow-xl"
+        style={{ maxHeight: "90vh" }}
+      >
+        <div className="flex items-center justify-between border-b border-zinc-200 px-4 py-3">
+          <h2 className="text-sm font-semibold text-zinc-900">
             {esEdicion ? "Editar producto" : "Nuevo producto"}
           </h2>
           <button
             onClick={onClose}
-            className="text-zinc-500 hover:text-zinc-300 transition-colors text-lg leading-none"
+            className="text-sm text-zinc-500 hover:text-zinc-900"
           >
-            ✕
+            Cerrar
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="px-6 py-5 space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4 p-4">
           {/* Nombre */}
-          <div>
-            <label className="block text-xs font-medium text-zinc-400 mb-1">
+          <label className="block space-y-1.5">
+            <span className="text-xs font-medium uppercase tracking-wide text-zinc-500">
               Nombre *
-            </label>
+            </span>
             <input
               name="nombre"
               value={form.nombre}
               onChange={handleChange}
               required
               placeholder="Ej: Llanta 90/90-10"
-              className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full border border-zinc-300 px-3 py-2.5 text-sm outline-none focus:border-zinc-900"
             />
-          </div>
+          </label>
 
           {/* Descripción */}
-          <div>
-            <label className="block text-xs font-medium text-zinc-400 mb-1">
+          <label className="block space-y-1.5">
+            <span className="text-xs font-medium uppercase tracking-wide text-zinc-500">
               Descripción
-            </label>
+            </span>
             <textarea
               name="descripcion"
               value={form.descripcion}
               onChange={handleChange}
               rows={2}
-              placeholder="Descripción breve del producto..."
-              className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+              className="w-full border border-zinc-300 px-3 py-2.5 text-sm outline-none focus:border-zinc-900 resize-none"
             />
-          </div>
+          </label>
 
           {/* Categoría + Tipo */}
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-zinc-400 mb-1">
+            <label className="block space-y-1.5">
+              <span className="text-xs font-medium uppercase tracking-wide text-zinc-500">
                 Categoría *
-              </label>
+              </span>
               <select
                 name="categoria"
                 value={form.categoria}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full border border-zinc-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-zinc-900"
               >
                 {CATEGORIAS.map((c) => (
                   <option key={c.value} value={c.value}>
@@ -175,32 +169,33 @@ export function FormProducto({ inicial, onClose }: Props) {
                   </option>
                 ))}
               </select>
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-zinc-400 mb-1">
-                Tipo de vehículo *
-              </label>
+            </label>
+
+            <label className="block space-y-1.5">
+              <span className="text-xs font-medium uppercase tracking-wide text-zinc-500">
+                Tipo vehículo *
+              </span>
               <select
                 name="tipo_vehiculo"
                 value={form.tipo_vehiculo}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full border border-zinc-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-zinc-900"
               >
-                {TIPOS.map((t) => (
+                {TIPOS_VEHICULO.map((t) => (
                   <option key={t.value} value={t.value}>
                     {t.label}
                   </option>
                 ))}
               </select>
-            </div>
+            </label>
           </div>
 
           {/* Precio + Stock */}
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-zinc-400 mb-1">
+            <label className="block space-y-1.5">
+              <span className="text-xs font-medium uppercase tracking-wide text-zinc-500">
                 Precio (S/) *
-              </label>
+              </span>
               <input
                 name="precio"
                 type="number"
@@ -210,13 +205,14 @@ export function FormProducto({ inicial, onClose }: Props) {
                 onChange={handleChange}
                 required
                 placeholder="0.00"
-                className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full border border-zinc-300 px-3 py-2.5 text-sm outline-none focus:border-zinc-900"
               />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-zinc-400 mb-1">
+            </label>
+
+            <label className="block space-y-1.5">
+              <span className="text-xs font-medium uppercase tracking-wide text-zinc-500">
                 Stock
-              </label>
+              </span>
               <input
                 name="stock"
                 type="number"
@@ -224,65 +220,69 @@ export function FormProducto({ inicial, onClose }: Props) {
                 step="1"
                 value={form.stock}
                 onChange={handleChange}
-                className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full border border-zinc-300 px-3 py-2.5 text-sm outline-none focus:border-zinc-900"
               />
-            </div>
+            </label>
           </div>
 
           {/* Imagen URL */}
-          <div>
-            <label className="block text-xs font-medium text-zinc-400 mb-1">
+          <label className="block space-y-1.5">
+            <span className="text-xs font-medium uppercase tracking-wide text-zinc-500">
               URL de imagen
-            </label>
+            </span>
             <input
               name="imagen_url"
               value={form.imagen_url}
               onChange={handleChange}
               placeholder="https://..."
-              className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full border border-zinc-300 px-3 py-2.5 text-sm outline-none focus:border-zinc-900"
             />
-          </div>
+          </label>
 
           {/* Activo (solo en edición) */}
           {esEdicion && (
-            <div className="flex items-center gap-2">
+            <label className="flex items-center gap-2">
               <input
                 type="checkbox"
                 id="activo"
                 name="activo"
                 checked={form.activo}
                 onChange={handleChange}
-                className="h-4 w-4 rounded border-zinc-600 bg-zinc-800 text-indigo-500 focus:ring-indigo-500"
+                className="h-4 w-4 border-zinc-300"
               />
-              <label htmlFor="activo" className="text-sm text-zinc-300">
+              <span className="text-sm text-zinc-700">
                 Producto activo (visible en catálogo)
-              </label>
-            </div>
+              </span>
+            </label>
           )}
 
           {error && (
-            <p className="text-sm text-red-400 bg-red-900/20 border border-red-800 rounded-lg px-3 py-2">
+            <p
+              role="alert"
+              className="border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+            >
               {error}
             </p>
           )}
+
           {ok && (
-            <p className="text-sm text-green-400 bg-green-900/20 border border-green-800 rounded-lg px-3 py-2">
-              ✓ Guardado correctamente
+            <p className="border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+              Guardado correctamente.
             </p>
           )}
 
-          <div className="flex justify-end gap-3 pt-2">
+          <div className="flex justify-end gap-3 border-t border-zinc-200 pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg text-sm text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 transition-colors"
+              className="px-4 py-2 text-sm text-zinc-600 hover:text-zinc-900"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={isPending || ok}
-              className="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-sm font-semibold text-white transition-colors"
+              className="bg-zinc-900 px-5 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:bg-zinc-300"
             >
               {isPending ? "Guardando…" : esEdicion ? "Actualizar" : "Crear"}
             </button>

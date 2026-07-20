@@ -2,7 +2,7 @@ import Link from "next/link";
 import { logoutAction } from "@/app/actions/auth";
 import { requireStaff } from "@/lib/auth";
 
-const navLinks = [
+const NAV_LINKS = [
   { href: "/admin/productos", label: "Productos" },
   { href: "/admin/trabajadores", label: "Trabajadores" },
   { href: "/admin/reportes", label: "Reportes" },
@@ -16,49 +16,49 @@ export default async function AdminLayout({
   const perfil = await requireStaff(["admin"]);
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100">
-      {/* Sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-40 w-56 border-r border-zinc-800 bg-zinc-900 flex flex-col">
-        <div className="px-5 py-5 border-b border-zinc-800">
-          <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500 mb-1">
-            Panel Admin
-          </p>
-          <p className="text-sm font-medium text-zinc-200 truncate">
-            {perfil.nombre_completo}
-          </p>
+    <div className="min-h-screen bg-zinc-50 text-zinc-900">
+      <header className="border-b border-zinc-200 bg-white">
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-3">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold">Panel administrador</p>
+            <p className="truncate text-xs text-zinc-500">
+              {perfil.nombre_completo} · admin
+            </p>
+          </div>
+          <div className="flex items-center gap-4">
+            <Link
+              href="/panel/ordenes/nueva"
+              className="text-sm text-zinc-500 hover:text-zinc-900"
+            >
+              Panel interno
+            </Link>
+            <form action={logoutAction}>
+              <button
+                type="submit"
+                className="text-sm text-zinc-600 hover:text-zinc-900"
+              >
+                Salir
+              </button>
+            </form>
+          </div>
         </div>
-        <nav className="flex-1 px-3 py-4 space-y-1">
-          {navLinks.map((link) => (
+      </header>
+
+      <div className="mx-auto max-w-4xl px-4 py-6">
+        {/* Navegación secundaria */}
+        <nav className="mb-6 flex gap-1 border-b border-zinc-200">
+          {NAV_LINKS.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100 transition-colors"
+              className="px-4 py-2 text-sm font-medium text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100"
             >
               {link.label}
             </Link>
           ))}
         </nav>
-        <div className="px-3 py-4 border-t border-zinc-800">
-          <Link
-            href="/panel/ordenes/nueva"
-            className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-zinc-500 hover:text-zinc-300 transition-colors mb-1"
-          >
-            ← Panel interno
-          </Link>
-          <form action={logoutAction}>
-            <button
-              type="submit"
-              className="w-full text-left px-3 py-2 rounded-lg text-sm text-zinc-500 hover:bg-red-900/30 hover:text-red-400 transition-colors"
-            >
-              Cerrar sesión
-            </button>
-          </form>
-        </div>
-      </aside>
 
-      {/* Main content */}
-      <div className="pl-56">
-        <main className="min-h-screen px-8 py-8">{children}</main>
+        {children}
       </div>
     </div>
   );

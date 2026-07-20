@@ -72,13 +72,15 @@ export default async function AdminReportesPage() {
   const por_mes = agrupar(pagosMes, "month").slice(-12);
 
   return (
-    <div>
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-zinc-100">Reportes de Ingresos</h1>
-        <p className="mt-1 text-sm text-zinc-400">
-          Ingresos de pagos confirmados (Culqi + caja). Selecciona el período.
+    <div className="space-y-6">
+      <header className="space-y-1">
+        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">
+          Reportes de ingresos
+        </h1>
+        <p className="text-sm text-zinc-600">
+          Ingresos de pagos confirmados (Culqi y caja). Selecciona el período.
         </p>
-      </div>
+      </header>
 
       <ReportesClient
         porDia={por_dia}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { formatPrecio } from "@/lib/catalogo/types";
 
 export type DatoIngreso = {
   fecha: string; // ISO date string
@@ -42,50 +43,43 @@ export function GraficoIngresos({ datos, periodo }: Props) {
 
   if (datos.length === 0) {
     return (
-      <div className="flex items-center justify-center h-40 text-sm text-zinc-500">
+      <div className="border border-zinc-200 bg-white px-4 py-8 text-center text-sm text-zinc-500">
         Sin datos para este período.
       </div>
     );
   }
 
   return (
-    <div>
+    <div className="space-y-6">
       {/* Resumen */}
-      <div className="grid grid-cols-3 gap-4 mb-6">
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 px-4 py-3">
-          <p className="text-xs text-zinc-500 uppercase tracking-wider">
+      <dl className="grid grid-cols-3 gap-px border border-zinc-200 bg-zinc-200">
+        <div className="bg-white px-4 py-3">
+          <dt className="text-xs font-medium uppercase tracking-wide text-zinc-500">
             Total ingresos
-          </p>
-          <p className="mt-1 text-xl font-bold text-emerald-400">
-            S/{" "}
-            {total.toLocaleString("es-PE", {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            })}
-          </p>
+          </dt>
+          <dd className="mt-1 text-xl font-semibold text-emerald-700">
+            {formatPrecio(total)}
+          </dd>
         </div>
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 px-4 py-3">
-          <p className="text-xs text-zinc-500 uppercase tracking-wider">
-            N° operaciones
-          </p>
-          <p className="mt-1 text-xl font-bold text-zinc-100">{totalOps}</p>
+        <div className="bg-white px-4 py-3">
+          <dt className="text-xs font-medium uppercase tracking-wide text-zinc-500">
+            Operaciones
+          </dt>
+          <dd className="mt-1 text-xl font-semibold text-zinc-900">
+            {totalOps}
+          </dd>
         </div>
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 px-4 py-3">
-          <p className="text-xs text-zinc-500 uppercase tracking-wider">
-            Promedio{" "}
-            {periodo === "dia" ? "diario" : periodo === "semana" ? "semanal" : "mensual"}
-          </p>
-          <p className="mt-1 text-xl font-bold text-zinc-100">
-            S/{" "}
-            {promedio.toLocaleString("es-PE", {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            })}
-          </p>
+        <div className="bg-white px-4 py-3">
+          <dt className="text-xs font-medium uppercase tracking-wide text-zinc-500">
+            Promedio
+          </dt>
+          <dd className="mt-1 text-xl font-semibold text-zinc-900">
+            {formatPrecio(promedio)}
+          </dd>
         </div>
-      </div>
+      </dl>
 
-      {/* Gráfico de barras SVG-less (puro CSS) */}
+      {/* Gráfico de barras */}
       <div className="space-y-3">
         {datos.map((d) => {
           const pct = maxMonto > 0 ? (d.monto / maxMonto) * 100 : 0;
@@ -94,19 +88,15 @@ export function GraficoIngresos({ datos, periodo }: Props) {
               <span className="w-20 text-right text-xs text-zinc-500 shrink-0">
                 {formatLabel(d.fecha, periodo)}
               </span>
-              <div className="flex-1 bg-zinc-800 rounded-full h-6 overflow-hidden">
+              <div className="flex-1 bg-zinc-100 h-6 border border-zinc-200">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-indigo-600 to-emerald-500 transition-all duration-500"
+                  className="h-full bg-zinc-900 transition-all duration-500"
                   style={{ width: `${pct}%` }}
                 />
               </div>
-              <span className="w-28 text-xs text-zinc-300 font-mono shrink-0">
-                S/{" "}
-                {d.monto.toLocaleString("es-PE", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}{" "}
-                <span className="text-zinc-600">({d.cantidad})</span>
+              <span className="w-32 text-xs text-zinc-900 font-mono shrink-0">
+                {formatPrecio(d.monto)}{" "}
+                <span className="text-zinc-400">({d.cantidad})</span>
               </span>
             </div>
           );

@@ -12,9 +12,9 @@ type Props = {
 type Periodo = "dia" | "semana" | "mes";
 
 const TABS: { value: Periodo; label: string; desc: string }[] = [
-  { value: "dia", label: "Por día", desc: "Últimos 30 días" },
-  { value: "semana", label: "Por semana", desc: "Últimas 12 semanas" },
-  { value: "mes", label: "Por mes", desc: "Últimos 12 meses" },
+  { value: "dia", label: "Por día", desc: "Últimos 30 días con operaciones" },
+  { value: "semana", label: "Por semana", desc: "Últimas 12 semanas con operaciones" },
+  { value: "mes", label: "Por mes", desc: "Últimos 12 meses con operaciones" },
 ];
 
 export function ReportesClient({ porDia, porSemana, porMes }: Props) {
@@ -24,17 +24,17 @@ export function ReportesClient({ porDia, porSemana, porMes }: Props) {
   const tab = TABS.find((t) => t.value === periodo)!;
 
   return (
-    <div className="rounded-2xl border border-zinc-800 bg-zinc-900 overflow-hidden">
+    <div className="border border-zinc-200 bg-white">
       {/* Tabs */}
-      <div className="flex border-b border-zinc-800">
+      <div className="flex border-b border-zinc-200">
         {TABS.map((t) => (
           <button
             key={t.value}
             onClick={() => setPeriodo(t.value)}
-            className={`flex-1 px-5 py-3 text-sm font-medium transition-colors ${
+            className={`flex-1 px-4 py-3 text-sm font-medium transition-colors ${
               periodo === t.value
-                ? "border-b-2 border-indigo-500 text-indigo-400 bg-indigo-900/10"
-                : "text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800/50"
+                ? "border-b-2 border-zinc-900 text-zinc-900 bg-zinc-50"
+                : "text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50"
             }`}
           >
             {t.label}
@@ -42,8 +42,8 @@ export function ReportesClient({ porDia, porSemana, porMes }: Props) {
         ))}
       </div>
 
-      <div className="px-6 py-6">
-        <p className="text-xs text-zinc-500 mb-4">{tab.desc}</p>
+      <div className="p-4 space-y-4">
+        <p className="text-xs text-zinc-500">{tab.desc}</p>
         <GraficoIngresos datos={datos} periodo={periodo} />
       </div>
     </div>

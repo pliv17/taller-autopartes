@@ -19,54 +19,55 @@ export default async function AdminProductosPage() {
 
   if (error) {
     return (
-      <div className="rounded-xl border border-red-800 bg-red-900/20 p-4 text-sm text-red-400">
+      <div
+        role="alert"
+        className="border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+      >
         <p className="font-medium">Error al cargar productos</p>
         <p className="mt-1">{error.message}</p>
       </div>
     );
   }
 
+  const total = data?.length ?? 0;
+  const activos = data?.filter((p) => p.activo).length ?? 0;
+  const sinStock = data?.filter((p) => p.stock === 0 && p.activo).length ?? 0;
+
   return (
-    <div>
-      {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-zinc-100">
-          Catálogo de Productos
-        </h1>
-        <p className="mt-1 text-sm text-zinc-400">
+    <div className="space-y-6">
+      <header className="space-y-1">
+        <h1 className="text-2xl font-semibold tracking-tight">Productos</h1>
+        <p className="text-sm text-zinc-600">
           Gestiona el inventario de repuestos disponibles en el catálogo.
         </p>
-      </div>
+      </header>
 
-      {/* Stats rápidas */}
-      <div className="grid grid-cols-3 gap-4 mb-6">
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900 px-5 py-4">
-          <p className="text-xs text-zinc-500 uppercase tracking-wider">
+      {/* Stats */}
+      <dl className="grid grid-cols-3 gap-px border border-zinc-200 bg-zinc-200">
+        <div className="bg-white px-4 py-3">
+          <dt className="text-xs font-medium uppercase tracking-wide text-zinc-500">
             Total
-          </p>
-          <p className="mt-1 text-2xl font-bold text-zinc-100">
-            {data?.length ?? 0}
-          </p>
+          </dt>
+          <dd className="mt-1 text-2xl font-semibold text-zinc-900">{total}</dd>
         </div>
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900 px-5 py-4">
-          <p className="text-xs text-zinc-500 uppercase tracking-wider">
+        <div className="bg-white px-4 py-3">
+          <dt className="text-xs font-medium uppercase tracking-wide text-zinc-500">
             Activos
-          </p>
-          <p className="mt-1 text-2xl font-bold text-green-400">
-            {data?.filter((p) => p.activo).length ?? 0}
-          </p>
+          </dt>
+          <dd className="mt-1 text-2xl font-semibold text-emerald-700">
+            {activos}
+          </dd>
         </div>
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900 px-5 py-4">
-          <p className="text-xs text-zinc-500 uppercase tracking-wider">
+        <div className="bg-white px-4 py-3">
+          <dt className="text-xs font-medium uppercase tracking-wide text-zinc-500">
             Sin stock
-          </p>
-          <p className="mt-1 text-2xl font-bold text-red-400">
-            {data?.filter((p) => p.stock === 0 && p.activo).length ?? 0}
-          </p>
+          </dt>
+          <dd className="mt-1 text-2xl font-semibold text-red-700">
+            {sinStock}
+          </dd>
         </div>
-      </div>
+      </dl>
 
-      {/* Tabla */}
       <TablaProductos productos={(data ?? []) as Producto[]} />
     </div>
   );
