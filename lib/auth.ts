@@ -34,8 +34,13 @@ export async function requireStaff(
 ): Promise<PerfilUsuario> {
   const perfil = await getPerfilActual();
 
+  const nextUrl =
+    roles.length === 1 && roles[0] === "admin"
+      ? "/admin"
+      : "/panel/ordenes/nueva";
+
   if (!perfil || !roles.includes(perfil.rol)) {
-    redirect("/login?next=/panel/ordenes/nueva");
+    redirect(`/login?next=${nextUrl}`);
   }
 
   return perfil;
@@ -53,5 +58,6 @@ export async function requireMecanico(): Promise<PerfilUsuario> {
 
 export function homeForRole(rol: RolUsuario): string {
   if (rol === "mecanico") return "/mecanico";
+  if (rol === "admin") return "/admin";
   return "/panel/ordenes/nueva";
 }

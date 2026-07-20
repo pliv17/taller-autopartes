@@ -21,14 +21,24 @@ export default async function PanelLayout({
               {perfil.nombre_completo} · {perfil.rol}
             </p>
           </div>
-          <form action={logoutAction}>
-            <button
-              type="submit"
-              className="text-sm text-zinc-600 hover:text-zinc-900"
-            >
-              Salir
-            </button>
-          </form>
+          <div className="flex items-center gap-3">
+            {perfil.rol === "admin" && (
+              <Link
+                href="/admin"
+                className="text-sm font-medium text-indigo-600 hover:text-indigo-800"
+              >
+                Panel Admin →
+              </Link>
+            )}
+            <form action={logoutAction}>
+              <button
+                type="submit"
+                className="text-sm text-zinc-600 hover:text-zinc-900"
+              >
+                Salir
+              </button>
+            </form>
+          </div>
         </div>
       </header>
       <div className="mx-auto max-w-2xl px-4 py-6">{children}</div>
