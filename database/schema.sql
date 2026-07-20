@@ -399,15 +399,5 @@ create policy pagos_staff on public.pagos
 alter publication supabase_realtime add table public.ordenes_servicio;
 
 -- ============================================================================
--- 7. DATOS SEMILLA MÍNIMOS (opcional, útiles para probar el Hito 1)
--- ============================================================================
-insert into public.productos (nombre, descripcion, categoria, tipo_vehiculo, precio, stock) values
-    ('Llanta 4.00-8 reforzada', 'Llanta delantera para mototaxi', 'llantas', 'mototaxi', 89.90, 20),
-    ('Foco H4 12V', 'Foco delantero halógeno universal', 'focos', 'moto_lineal', 15.50, 50),
-    ('Timón deportivo aluminio', 'Timón para moto lineal 22mm', 'timones', 'moto_lineal', 65.00, 15),
-    ('Aceite 20W50 1L', 'Aceite mineral para motor 4 tiempos', 'aceite', 'auto', 28.00, 100),
-    ('Tubo de escape deportivo', 'Tubo de escape universal acero inoxidable', 'tubo_escape', 'auto', 210.00, 8);
-
--- ============================================================================
 -- FIN DEL SCRIPT
 -- ============================================================================
