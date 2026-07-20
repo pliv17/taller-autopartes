@@ -14,7 +14,7 @@ export function BarraProgreso({ estado }: Props) {
 
   return (
     <div className="space-y-3">
-      <ol className="grid grid-cols-4 gap-1">
+      <ol className="grid grid-cols-2 gap-1 sm:grid-cols-4">
         {ESTADOS_PROGRESO.map((paso, index) => {
           const alcanzado = !cancelado && actual >= index;
           const esActual = !cancelado && actual === index;

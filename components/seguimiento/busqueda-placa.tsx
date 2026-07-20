@@ -161,13 +161,13 @@ export function BusquedaPlaca() {
   }, [resultado?.orden_id, consulta, resultado?.placa, buscar]);
 
   return (
-    <section className="space-y-4">
+    <section className="mx-auto max-w-lg space-y-4">
       <form onSubmit={onSubmit} className="space-y-3">
         <label className="block space-y-1.5">
           <span className="text-xs font-medium uppercase tracking-wide text-zinc-500">
             Consulta tu vehículo
           </span>
-          <div className="flex gap-2">
+          <div className="flex flex-col gap-3 sm:flex-row">
             <input
               type="text"
               value={placa}
@@ -181,7 +181,7 @@ export function BusquedaPlaca() {
             <button
               type="submit"
               disabled={isPending}
-              className="shrink-0 bg-zinc-900 px-4 py-3 text-sm font-medium text-white hover:bg-zinc-800 disabled:bg-zinc-400"
+              className="w-full shrink-0 bg-zinc-900 px-4 py-3 text-sm font-medium text-white hover:bg-zinc-800 disabled:bg-zinc-400 sm:w-auto"
             >
               {isPending ? "…" : "Buscar"}
             </button>
@@ -205,8 +205,8 @@ export function BusquedaPlaca() {
       ) : null}
 
       {resultado ? (
-        <article className="space-y-5 border border-zinc-200 bg-white p-4">
-          <div className="flex items-start justify-between gap-3">
+        <article className="space-y-5 border border-zinc-200 bg-white p-4 shadow-sm sm:p-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="space-y-1">
               <p className="font-mono text-2xl font-semibold tracking-wide text-zinc-900">
                 {resultado.placa}

@@ -179,46 +179,48 @@ export function CatalogoClient({ productos }: Props) {
         </p>
       </header>
 
-      <section className="sticky top-0 z-10 space-y-3 border-b border-zinc-200 bg-zinc-50/95 px-4 py-4 backdrop-blur">
-        <label className="block space-y-1.5">
-          <span className="text-xs font-medium uppercase tracking-wide text-zinc-500">
-            Tipo de vehículo
-          </span>
-          <select
-            value={tipoVehiculo}
-            onChange={(e) =>
-              setTipoVehiculo(e.target.value as TipoVehiculo | "")
-            }
-            className="w-full border border-zinc-300 bg-white px-3 py-2.5 text-sm text-zinc-900 outline-none focus:border-zinc-900"
-          >
-            <option value="">Selecciona…</option>
-            {TIPOS_VEHICULO.map((t) => (
-              <option key={t.value} value={t.value}>
-                {t.label}
-              </option>
-            ))}
-          </select>
-        </label>
+      <section className="sticky top-0 z-10 border-b border-zinc-200 bg-zinc-50/95 px-4 py-4 backdrop-blur">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <label className="block space-y-1.5">
+            <span className="text-xs font-medium uppercase tracking-wide text-zinc-500">
+              Tipo de vehículo
+            </span>
+            <select
+              value={tipoVehiculo}
+              onChange={(e) =>
+                setTipoVehiculo(e.target.value as TipoVehiculo | "")
+              }
+              className="w-full border border-zinc-300 bg-white px-3 py-3 text-base text-zinc-900 outline-none focus:border-zinc-900 sm:py-2.5 sm:text-sm"
+            >
+              <option value="">Selecciona…</option>
+              {TIPOS_VEHICULO.map((t) => (
+                <option key={t.value} value={t.value}>
+                  {t.label}
+                </option>
+              ))}
+            </select>
+          </label>
 
-        <label className="block space-y-1.5">
-          <span className="text-xs font-medium uppercase tracking-wide text-zinc-500">
-            Categoría
-          </span>
-          <select
-            value={categoria}
-            onChange={(e) =>
-              setCategoria(e.target.value as CategoriaProducto | "")
-            }
-            className="w-full border border-zinc-300 bg-white px-3 py-2.5 text-sm text-zinc-900 outline-none focus:border-zinc-900"
-          >
-            <option value="">Selecciona…</option>
-            {CATEGORIAS.map((c) => (
-              <option key={c.value} value={c.value}>
-                {c.label}
-              </option>
-            ))}
-          </select>
-        </label>
+          <label className="block space-y-1.5">
+            <span className="text-xs font-medium uppercase tracking-wide text-zinc-500">
+              Categoría
+            </span>
+            <select
+              value={categoria}
+              onChange={(e) =>
+                setCategoria(e.target.value as CategoriaProducto | "")
+              }
+              className="w-full border border-zinc-300 bg-white px-3 py-3 text-base text-zinc-900 outline-none focus:border-zinc-900 sm:py-2.5 sm:text-sm"
+            >
+              <option value="">Selecciona…</option>
+              {CATEGORIAS.map((c) => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
       </section>
 
       <section className="px-4 py-4">
@@ -266,9 +268,9 @@ export function CatalogoClient({ productos }: Props) {
                     type="button"
                     disabled={sinStock}
                     onClick={() => addToCart(producto)}
-                    className="shrink-0 bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-zinc-800 disabled:cursor-not-allowed disabled:bg-zinc-300"
+                    className="w-full py-3 text-sm font-medium text-white bg-zinc-900 hover:bg-zinc-800 disabled:cursor-not-allowed disabled:bg-zinc-300 sm:w-auto sm:shrink-0 sm:px-4 sm:py-2.5"
                   >
-                    {sinStock ? "Sin stock" : "Agregar"}
+                    {sinStock ? "Sin stock" : "Agregar al carrito"}
                   </button>
                 </li>
               );
@@ -281,7 +283,7 @@ export function CatalogoClient({ productos }: Props) {
         <button
           type="button"
           onClick={() => setCartOpen(true)}
-          className="fixed bottom-4 left-4 right-4 z-20 mx-auto flex max-w-3xl items-center justify-between bg-zinc-900 px-4 py-3.5 text-sm font-medium text-white shadow-lg sm:left-1/2 sm:right-auto sm:w-full sm:max-w-3xl sm:-translate-x-1/2"
+          className="fixed bottom-0 left-0 right-0 z-20 flex items-center justify-between bg-zinc-900 px-4 py-4 text-sm font-medium text-white shadow-lg pb-[max(1rem,env(safe-area-inset-bottom))] sm:bottom-4 sm:left-4 sm:right-4 sm:mx-auto sm:max-w-3xl sm:py-3.5"
         >
           <span>Ver pedido ({totalItems})</span>
           <span>{formatPrecio(totalMonto)}</span>

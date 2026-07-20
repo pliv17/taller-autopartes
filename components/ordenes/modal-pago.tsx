@@ -91,8 +91,8 @@ export function ModalPago({ monto, onPay, onSuccess, onClose }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="w-full max-w-md bg-white border border-zinc-200 shadow-xl">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4">
+      <div className="w-full max-w-md bg-white border border-zinc-200 shadow-xl max-h-[95dvh] overflow-y-auto sm:max-h-[90vh]">
         {step === "form" && (
           <>
             <div className="flex items-center justify-between border-b border-zinc-200 px-4 py-3">
@@ -141,7 +141,7 @@ export function ModalPago({ monto, onPay, onSuccess, onClose }: Props) {
               </label>
 
               {/* Expiración y CVV */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <label className="block space-y-1.5">
                   <span className="text-xs font-medium uppercase tracking-wide text-zinc-500">
                     Expiración (MM/YY)
