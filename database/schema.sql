@@ -293,14 +293,7 @@ as $$
              where orp.orden_id = o.id),
             '[]'::jsonb
         ) as repuestos
-    from public.ordenes_servicio o-- ============================================================================
--- MVP TALLER & AUTOPARTES — SCRIPT COMPLETO DE BASE DE DATOS
--- Motor: PostgreSQL (Supabase)
--- Cubre: RF-01, RF-02, RF-03, RF-04, RF-05, RNF-01, RNF-02, RNF-03, RNF-04
--- Ejecutar completo en: Supabase Dashboard > SQL Editor
--- =================================================================…===========
--- FIN DEL SCRIPT
--- ============================================================================
+    from public.ordenes_servicio o
     join public.vehiculos v on v.id = o.vehiculo_id
     join public.usuarios u on u.id = o.mecanico_id
     where upper(trim(v.placa)) = upper(trim(p_placa))
