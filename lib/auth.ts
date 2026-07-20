@@ -40,3 +40,18 @@ export async function requireStaff(
 
   return perfil;
 }
+
+export async function requireMecanico(): Promise<PerfilUsuario> {
+  const perfil = await getPerfilActual();
+
+  if (!perfil || perfil.rol !== "mecanico") {
+    redirect("/login?next=/mecanico");
+  }
+
+  return perfil;
+}
+
+export function homeForRole(rol: RolUsuario): string {
+  if (rol === "mecanico") return "/mecanico";
+  return "/panel/ordenes/nueva";
+}

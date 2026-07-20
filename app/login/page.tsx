@@ -12,7 +12,7 @@ export default function LoginPage({
 }) {
   const next = searchParams.next?.startsWith("/")
     ? searchParams.next
-    : "/panel/ordenes/nueva";
+    : "/login";
 
   return (
     <main className="min-h-screen bg-zinc-50 px-4 py-12 text-zinc-900">
@@ -25,10 +25,10 @@ export default function LoginPage({
             Acceso interno
           </h1>
           <p className="text-sm text-zinc-600">
-            Solo recepción y administración.
+            Recepción, administración o mecánico.
           </p>
         </div>
-        <LoginForm next={next} />
+        <LoginForm next={next === "/login" ? "" : next} />
       </div>
     </main>
   );

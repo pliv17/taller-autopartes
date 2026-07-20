@@ -27,7 +27,7 @@ export default function Home() {
             href="/login"
             className="block border border-zinc-300 bg-white px-4 py-3.5 text-center text-sm font-medium text-zinc-900 hover:bg-zinc-100"
           >
-            Acceso recepción / admin
+            Acceso personal (recepción / mecánico)
           </Link>
         </nav>
       </div>

@@ -366,9 +366,12 @@ create policy ordenes_mecanico_select on public.ordenes_servicio
 create policy ordenes_mecanico_update on public.ordenes_servicio
     for update using (mecanico_id = auth.uid()) with check (mecanico_id = auth.uid());
 -- Lectura anónima para Realtime del tracking público (RF-03).
--- La UI no hace SELECT directo: usa rpc buscar_orden_por_placa (RNF-04).
+-- Solo rol anon (no authenticated) para que mecánicos no vean órdenes ajenas (RF-05).
+-- La UI pública no hace SELECT directo: usa rpc buscar_orden_por_placa (RNF-04).
 create policy ordenes_anon_select_tracking on public.ordenes_servicio
-    for select using (true);
+    for select
+    to anon
+    using (true);
 
 -- 5.6 ORDEN_REPUESTOS: staff full; mecánico gestiona repuestos de sus órdenes
 create policy orden_repuestos_gestion on public.orden_repuestos

@@ -8,7 +8,9 @@
 --    (sin DNI/celular/dirección — RNF-04).
 drop policy if exists ordenes_anon_select_tracking on public.ordenes_servicio;
 create policy ordenes_anon_select_tracking on public.ordenes_servicio
-    for select using (true);
+    for select
+    to anon
+    using (true);
 
 -- 2) Asegurar tabla en publicación Realtime
 do $$
